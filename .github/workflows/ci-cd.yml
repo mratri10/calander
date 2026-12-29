@@ -141,7 +141,9 @@ jobs:
             echo "::error::SSH_PRIVATE_KEY must be the PRIVATE key (calendar_deploy_key), not the .pub public key"
             exit 1
           fi
-          ssh-keyscan -p "$PORT" -H "$SERVER_HOST" >> ~/.ssh/known_hosts
+          ssh-keyscan -T 15 -p "$PORT" -H "$SERVER_HOST" >> ~/.ssh/known_hosts || {
+            echo "::warning::ssh-keyscan timed out or failed; falling back to StrictHostKeyChecking=accept-new"
+          }
 
       - name: Copy docker-compose.yml and deploy container
         env:
@@ -155,10 +157,10 @@ jobs:
           USER="${SERVER_USER:-ubuntu}"
           PORT="${SERVER_PORT:-22}"
           APP_DIR="/home/$USER/calendar-api"
-          SSH_OPTS="-i ~/.ssh/deploy_key -p $PORT -o StrictHostKeyChecking=yes"
+          SSH_OPTS="-i ~/.ssh/deploy_key -p $PORT -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20"
 
           ssh $SSH_OPTS "$USER@$SERVER_HOST" "mkdir -p '$APP_DIR'"
-          scp -i ~/.ssh/deploy_key -P "$PORT" -o StrictHostKeyChecking=yes \
+          scp -i ~/.ssh/deploy_key -P "$PORT" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 \
             docker-compose.yml "$USER@$SERVER_HOST:$APP_DIR/docker-compose.yml"
 
           printf '%s' "$GHCR_TOKEN" | ssh $SSH_OPTS "$USER@$SERVER_HOST" \
