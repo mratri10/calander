@@ -51,6 +51,7 @@ jobs:
       packages: write
     outputs:
       image_latest: ${{ steps.image_ref.outputs.latest }}
+      image_sha: ${{ steps.image_ref.outputs.sha }}
 
     steps:
       - name: Checkout repository
@@ -67,28 +68,25 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract Docker metadata
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
-            type=sha,prefix=sha-
-
-      - name: Compute lowercase latest image tag
+      - name: Compute lowercase image tags
         id: image_ref
         run: |
           LOWER_REPO=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          SHORT_SHA="${GITHUB_SHA::7}"
           echo "latest=${{ env.REGISTRY }}/${LOWER_REPO}:latest" >> "$GITHUB_OUTPUT"
+          echo "sha=${{ env.REGISTRY }}/${LOWER_REPO}:sha-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
         with:
           context: .
           push: ${{ github.event_name != 'pull_request' }}
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          provenance: false
+          tags: |
+            ${{ steps.image_ref.outputs.latest }}
+            ${{ steps.image_ref.outputs.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -118,8 +116,12 @@ jobs:
           PORT="${SERVER_PORT:-22}"
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
+          if ! grep -q "BEGIN .* PRIVATE KEY" ~/.ssh/deploy_key; then
+            echo "::error::SSH_PRIVATE_KEY must be the PRIVATE key (calendar_deploy_key), not the .pub public key"
+            exit 1
+          fi
           ssh-keyscan -p "$PORT" -H "$SERVER_HOST" >> ~/.ssh/known_hosts
 
       - name: Copy docker-compose.yml and deploy container
