@@ -1,0 +1,321 @@
+{
+  "info": {
+    "name": "Personal Calendar Viewer API",
+    "_postman_id": "8e4c5b21-3d12-4a9b-9c8a-2a7e5c6b1f01",
+    "description": "REST API JSON untuk menampilkan kalender di aplikasi mobile.\n\nVariables:\n- `baseUrl`: default `http://127.0.0.1:8000` (use `http://10.0.2.2:8000` for Android Emulator or `http://<LAN-IP>:8000` for physical devices)\n- `year`: 1970–2099\n- `month`: 1–12\n- `firstWeekday`: 0 (Senin) to 6 (Minggu)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "year",
+      "value": "2026",
+      "type": "string"
+    },
+    {
+      "key": "month",
+      "value": "12",
+      "type": "string"
+    },
+    {
+      "key": "firstWeekday",
+      "value": "0",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health / API Info",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "description": "Cek status API dan daftar endpoint yang tersedia."
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"name\": \"Personal Calendar Viewer API\",\n  \"version\": \"1.0.0\",\n  \"status\": \"ok\",\n  \"endpoints\": {\n    \"today\": \"/calendar/today\",\n    \"month_json\": \"/calendar/{year}/{month}?first_weekday=0\",\n    \"month_text\": \"/calendar/{year}/{month}/text?first_weekday=0\",\n    \"year_json\": \"/calendar/{year}?include_days=false\",\n    \"docs\": \"/docs\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Get Today",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/calendar/today",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "calendar",
+            "today"
+          ]
+        },
+        "description": "Mengambil informasi tanggal hari ini (nama hari, bulan, minggu ke-, hari ke- dalam setahun)."
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"date\": \"2026-12-29\",\n  \"year\": 2026,\n  \"month\": 12,\n  \"month_name\": \"Desember\",\n  \"month_short\": \"Des\",\n  \"day\": 29,\n  \"weekday\": 1,\n  \"day_name\": \"Selasa\",\n  \"day_short\": \"Sel\",\n  \"is_weekend\": false,\n  \"week_number\": 53,\n  \"day_of_year\": 363\n}"
+        }
+      ]
+    },
+    {
+      "name": "Get Month Calendar (JSON)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/calendar/{{year}}/{{month}}?first_weekday={{firstWeekday}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "calendar",
+            "{{year}}",
+            "{{month}}"
+          ],
+          "query": [
+            {
+              "key": "first_weekday",
+              "value": "{{firstWeekday}}",
+              "description": "Hari pertama dalam seminggu (0=Senin, 6=Minggu)"
+            }
+          ]
+        },
+        "description": "Mengambil data kalender bulanan lengkap (`days`, grid 7 kolom `weeks`, header hari, serta navigasi `prev_month` dan `next_month`)."
+      },
+      "response": [
+        {
+          "name": "200 OK (Sample Truncated)",
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"year\": 2026,\n  \"month\": 12,\n  \"month_name\": \"Desember\",\n  \"month_short\": \"Des\",\n  \"is_leap_year\": false,\n  \"total_days\": 31,\n  \"first_weekday\": 0,\n  \"weekday_headers\": [\"Senin\", \"Selasa\", \"Rabu\", \"Kamis\", \"Jumat\", \"Sabtu\", \"Minggu\"],\n  \"weekday_short_headers\": [\"Sen\", \"Sel\", \"Rab\", \"Kam\", \"Jum\", \"Sab\", \"Min\"],\n  \"prev_month\": { \"year\": 2026, \"month\": 11, \"month_name\": \"November\" },\n  \"next_month\": { \"year\": 2027, \"month\": 1, \"month_name\": \"Januari\" },\n  \"days\": [\n    {\n      \"date\": \"2026-12-01\",\n      \"year\": 2026,\n      \"month\": 12,\n      \"day\": 1,\n      \"weekday\": 1,\n      \"day_name\": \"Selasa\",\n      \"day_short\": \"Sel\",\n      \"is_weekend\": false,\n      \"is_today\": false,\n      \"in_current_month\": true\n    }\n  ],\n  \"weeks\": []\n}"
+        }
+      ]
+    },
+    {
+      "name": "Get Month Calendar (Sunday First)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/calendar/{{year}}/{{month}}?first_weekday=6",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "calendar",
+            "{{year}}",
+            "{{month}}"
+          ],
+          "query": [
+            {
+              "key": "first_weekday",
+              "value": "6",
+              "description": "Mulai dari Minggu"
+            }
+          ]
+        },
+        "description": "Mengambil kalender bulanan dengan kolom pertama dimulai dari hari Minggu (`first_weekday=6`)."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Year Calendar (Summary)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/calendar/{{year}}?include_days=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "calendar",
+            "{{year}}"
+          ],
+          "query": [
+            {
+              "key": "include_days",
+              "value": "false",
+              "description": "Set true untuk menyertakan daftar lengkap hari di tiap bulan"
+            }
+          ]
+        },
+        "description": "Ringkasan 12 bulan untuk satu tahun (termasuk status tahun kabisat dan jumlah hari per bulan)."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Year Calendar (With All Days)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/calendar/{{year}}?include_days=true&first_weekday={{firstWeekday}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "calendar",
+            "{{year}}"
+          ],
+          "query": [
+            {
+              "key": "include_days",
+              "value": "true"
+            },
+            {
+              "key": "first_weekday",
+              "value": "{{firstWeekday}}"
+            }
+          ]
+        },
+        "description": "Mengambil data 12 bulan lengkap beserta array `days` untuk setiap bulan."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Month Calendar (Plain Text)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "text/plain"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/calendar/{{year}}/{{month}}/text?first_weekday={{firstWeekday}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "calendar",
+            "{{year}}",
+            "{{month}}",
+            "text"
+          ],
+          "query": [
+            {
+              "key": "first_weekday",
+              "value": "{{firstWeekday}}"
+            }
+          ]
+        },
+        "description": "Mengambil tampilan kalender bulanan dalam format teks biasa (`text/plain`)."
+      },
+      "response": []
+    },
+    {
+      "name": "Validation Error Example (Invalid Month)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/calendar/2026/13",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "calendar",
+            "2026",
+            "13"
+          ]
+        },
+        "description": "Contoh error `400 Bad Request` ketika bulan di luar rentang 1–12."
+      },
+      "response": [
+        {
+          "name": "400 Bad Request",
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"detail\": \"Bulan harus antara 1 sampai 12\"\n}"
+        }
+      ]
+    }
+  ]
+}

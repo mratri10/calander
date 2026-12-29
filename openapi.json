@@ -1,0 +1,632 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Personal Calendar Viewer API",
+    "description": "REST API JSON untuk menampilkan kalender di aplikasi mobile.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Root",
+        "operationId": "root__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calendar/today": {
+      "get": {
+        "summary": "Get Today Json",
+        "operationId": "get_today_json_calendar_today_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodayResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calendar/{year}": {
+      "get": {
+        "summary": "Get Year Calendar Json",
+        "operationId": "get_year_calendar_json_calendar__year__get",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Year"
+            }
+          },
+          {
+            "name": "include_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Sertakan daftar lengkap hari untuk setiap bulan",
+              "default": false,
+              "title": "Include Days"
+            },
+            "description": "Sertakan daftar lengkap hari untuk setiap bulan"
+          },
+          {
+            "name": "first_weekday",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 6,
+              "minimum": 0,
+              "description": "Hari pertama dalam seminggu (0=Senin, 6=Minggu)",
+              "default": 0,
+              "title": "First Weekday"
+            },
+            "description": "Hari pertama dalam seminggu (0=Senin, 6=Minggu)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/YearCalendarResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calendar/{year}/{month}": {
+      "get": {
+        "summary": "Get Calendar Json",
+        "operationId": "get_calendar_json_calendar__year___month__get",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Year"
+            }
+          },
+          {
+            "name": "month",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Month"
+            }
+          },
+          {
+            "name": "first_weekday",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 6,
+              "minimum": 0,
+              "description": "Hari pertama dalam seminggu (0=Senin, 6=Minggu)",
+              "default": 0,
+              "title": "First Weekday"
+            },
+            "description": "Hari pertama dalam seminggu (0=Senin, 6=Minggu)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthCalendarResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calendar/{year}/{month}/text": {
+      "get": {
+        "summary": "Get Calendar Text",
+        "operationId": "get_calendar_text_calendar__year___month__text_get",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Year"
+            }
+          },
+          {
+            "name": "month",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Month"
+            }
+          },
+          {
+            "name": "first_weekday",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 6,
+              "minimum": 0,
+              "description": "Hari pertama dalam seminggu (0=Senin, 6=Minggu)",
+              "default": 0,
+              "title": "First Weekday"
+            },
+            "description": "Hari pertama dalam seminggu (0=Senin, 6=Minggu)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DayInfo": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "month": {
+            "type": "integer",
+            "title": "Month"
+          },
+          "day": {
+            "type": "integer",
+            "title": "Day"
+          },
+          "weekday": {
+            "type": "integer",
+            "title": "Weekday"
+          },
+          "day_name": {
+            "type": "string",
+            "title": "Day Name"
+          },
+          "day_short": {
+            "type": "string",
+            "title": "Day Short"
+          },
+          "is_weekend": {
+            "type": "boolean",
+            "title": "Is Weekend"
+          },
+          "is_today": {
+            "type": "boolean",
+            "title": "Is Today"
+          },
+          "in_current_month": {
+            "type": "boolean",
+            "title": "In Current Month"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "year",
+          "month",
+          "day",
+          "weekday",
+          "day_name",
+          "day_short",
+          "is_weekend",
+          "is_today",
+          "in_current_month"
+        ],
+        "title": "DayInfo"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "MonthCalendarResponse": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "month": {
+            "type": "integer",
+            "title": "Month"
+          },
+          "month_name": {
+            "type": "string",
+            "title": "Month Name"
+          },
+          "month_short": {
+            "type": "string",
+            "title": "Month Short"
+          },
+          "is_leap_year": {
+            "type": "boolean",
+            "title": "Is Leap Year"
+          },
+          "total_days": {
+            "type": "integer",
+            "title": "Total Days"
+          },
+          "first_weekday": {
+            "type": "integer",
+            "title": "First Weekday"
+          },
+          "weekday_headers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Weekday Headers"
+          },
+          "weekday_short_headers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Weekday Short Headers"
+          },
+          "prev_month": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MonthRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_month": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MonthRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/DayInfo"
+            },
+            "type": "array",
+            "title": "Days"
+          },
+          "weeks": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/DayInfo"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Weeks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "year",
+          "month",
+          "month_name",
+          "month_short",
+          "is_leap_year",
+          "total_days",
+          "first_weekday",
+          "weekday_headers",
+          "weekday_short_headers",
+          "prev_month",
+          "next_month",
+          "days",
+          "weeks"
+        ],
+        "title": "MonthCalendarResponse"
+      },
+      "MonthRef": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "month": {
+            "type": "integer",
+            "title": "Month"
+          },
+          "month_name": {
+            "type": "string",
+            "title": "Month Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "year",
+          "month",
+          "month_name"
+        ],
+        "title": "MonthRef"
+      },
+      "MonthSummary": {
+        "properties": {
+          "month": {
+            "type": "integer",
+            "title": "Month"
+          },
+          "month_name": {
+            "type": "string",
+            "title": "Month Name"
+          },
+          "month_short": {
+            "type": "string",
+            "title": "Month Short"
+          },
+          "total_days": {
+            "type": "integer",
+            "title": "Total Days"
+          },
+          "first_day_weekday": {
+            "type": "integer",
+            "title": "First Day Weekday"
+          },
+          "first_day_name": {
+            "type": "string",
+            "title": "First Day Name"
+          },
+          "days": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DayInfo"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "month_name",
+          "month_short",
+          "total_days",
+          "first_day_weekday",
+          "first_day_name"
+        ],
+        "title": "MonthSummary"
+      },
+      "TodayResponse": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "month": {
+            "type": "integer",
+            "title": "Month"
+          },
+          "month_name": {
+            "type": "string",
+            "title": "Month Name"
+          },
+          "month_short": {
+            "type": "string",
+            "title": "Month Short"
+          },
+          "day": {
+            "type": "integer",
+            "title": "Day"
+          },
+          "weekday": {
+            "type": "integer",
+            "title": "Weekday"
+          },
+          "day_name": {
+            "type": "string",
+            "title": "Day Name"
+          },
+          "day_short": {
+            "type": "string",
+            "title": "Day Short"
+          },
+          "is_weekend": {
+            "type": "boolean",
+            "title": "Is Weekend"
+          },
+          "week_number": {
+            "type": "integer",
+            "title": "Week Number"
+          },
+          "day_of_year": {
+            "type": "integer",
+            "title": "Day Of Year"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "year",
+          "month",
+          "month_name",
+          "month_short",
+          "day",
+          "weekday",
+          "day_name",
+          "day_short",
+          "is_weekend",
+          "week_number",
+          "day_of_year"
+        ],
+        "title": "TodayResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "YearCalendarResponse": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "is_leap_year": {
+            "type": "boolean",
+            "title": "Is Leap Year"
+          },
+          "total_days": {
+            "type": "integer",
+            "title": "Total Days"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/MonthSummary"
+            },
+            "type": "array",
+            "title": "Months"
+          }
+        },
+        "type": "object",
+        "required": [
+          "year",
+          "is_leap_year",
+          "total_days",
+          "months"
+        ],
+        "title": "YearCalendarResponse"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8000",
+      "description": "Local / iOS Simulator"
+    },
+    {
+      "url": "http://10.0.2.2:8000",
+      "description": "Android Emulator"
+    }
+  ]
+}
