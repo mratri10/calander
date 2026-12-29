@@ -1,14 +1,14 @@
 {
   "info": {
-    "name": "Personal Calendar Viewer API",
-    "_postman_id": "8e4c5b21-3d12-4a9b-9c8a-2a7e5c6b1f01",
-    "description": "REST API JSON untuk menampilkan kalender di aplikasi mobile.\n\nVariables:\n- `baseUrl`: default `http://127.0.0.1:8000` (use `http://10.0.2.2:8000` for Android Emulator or `http://<LAN-IP>:8000` for physical devices)\n- `year`: 1970–2099\n- `month`: 1–12\n- `firstWeekday`: 0 (Senin) to 6 (Minggu)",
+    "name": "Special Days Calendar API (PostgreSQL + CSV)",
+    "_postman_id": "8e4c5b21-3d12-4a9b-9c8a-2a7e5c6b2f02",
+    "description": "REST API berbasis PostgreSQL untuk mengelola hari libur, cuti bersama, dan hari spesial lainnya melalui JSON maupun upload/download CSV.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://127.0.0.1:8000",
+      "value": "http://43.173.32.110:8000",
       "type": "string"
     },
     {
@@ -17,305 +17,179 @@
       "type": "string"
     },
     {
-      "key": "month",
-      "value": "12",
-      "type": "string"
-    },
-    {
-      "key": "firstWeekday",
-      "value": "0",
+      "key": "specialDayId",
+      "value": "1",
       "type": "string"
     }
   ],
   "item": [
     {
-      "name": "Health / API Info",
+      "name": "Health & DB Status",
       "request": {
         "method": "GET",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ],
+        "header": [{ "key": "Accept", "value": "application/json" }],
         "url": {
           "raw": "{{baseUrl}}/",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            ""
+          "host": ["{{baseUrl}}"],
+          "path": [""]
+        },
+        "description": "Cek status API dan koneksi PostgreSQL."
+      }
+    },
+    {
+      "name": "List Special Days (JSON for Mobile)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{baseUrl}}/special-days?year={{year}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["special-days"],
+          "query": [
+            { "key": "year", "value": "{{year}}", "description": "Filter tahun (opsional)" },
+            { "key": "month", "value": "", "disabled": true, "description": "Filter bulan 1-12" },
+            { "key": "category", "value": "holiday", "disabled": true, "description": "holiday, cuti_bersama, company, other" },
+            { "key": "is_national", "value": "true", "disabled": true },
+            { "key": "search", "value": "", "disabled": true }
           ]
         },
-        "description": "Cek status API dan daftar endpoint yang tersedia."
-      },
-      "response": [
-        {
-          "name": "200 OK",
-          "status": "OK",
-          "code": 200,
-          "_postman_previewlanguage": "json",
-          "header": [
-            {
-              "key": "Content-Type",
-              "value": "application/json"
-            }
-          ],
-          "body": "{\n  \"name\": \"Personal Calendar Viewer API\",\n  \"version\": \"1.0.0\",\n  \"status\": \"ok\",\n  \"endpoints\": {\n    \"today\": \"/calendar/today\",\n    \"month_json\": \"/calendar/{year}/{month}?first_weekday=0\",\n    \"month_text\": \"/calendar/{year}/{month}/text?first_weekday=0\",\n    \"year_json\": \"/calendar/{year}?include_days=false\",\n    \"docs\": \"/docs\"\n  }\n}"
+        "description": "Ambil daftar hari libur, cuti bersama, dan hari spesial lainnya dalam format JSON untuk aplikasi mobile."
+      }
+    },
+    {
+      "name": "List Categories & Counts",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{baseUrl}}/special-days/categories",
+          "host": ["{{baseUrl}}"],
+          "path": ["special-days", "categories"]
         }
-      ]
+      }
     },
     {
-      "name": "Get Today",
+      "name": "Download CSV Template",
       "request": {
         "method": "GET",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ],
         "url": {
-          "raw": "{{baseUrl}}/calendar/today",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "calendar",
-            "today"
+          "raw": "{{baseUrl}}/special-days/template-csv",
+          "host": ["{{baseUrl}}"],
+          "path": ["special-days", "template-csv"]
+        },
+        "description": "Download contoh template CSV siap isi (`id,date,name,category,description,is_national`)."
+      }
+    },
+    {
+      "name": "Download Existing Special Days (CSV)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/special-days/download-csv?year={{year}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["special-days", "download-csv"],
+          "query": [
+            { "key": "year", "value": "{{year}}", "description": "Hapus parameter ini untuk download semua tahun" },
+            { "key": "category", "value": "", "disabled": true }
           ]
         },
-        "description": "Mengambil informasi tanggal hari ini (nama hari, bulan, minggu ke-, hari ke- dalam setahun)."
-      },
-      "response": [
-        {
-          "name": "200 OK",
-          "status": "OK",
-          "code": 200,
-          "_postman_previewlanguage": "json",
-          "header": [
+        "description": "Download data existing dari PostgreSQL ke file CSV agar bisa diedit di Excel/Google Sheets lalu di-upload ulang."
+      }
+    },
+    {
+      "name": "Upload CSV (Upsert - Add/Update)",
+      "request": {
+        "method": "POST",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
             {
-              "key": "Content-Type",
-              "value": "application/json"
+              "key": "file",
+              "type": "file",
+              "src": "",
+              "description": "Pilih file .csv (koma atau titik-koma Excel)"
             }
-          ],
-          "body": "{\n  \"date\": \"2026-12-29\",\n  \"year\": 2026,\n  \"month\": 12,\n  \"month_name\": \"Desember\",\n  \"month_short\": \"Des\",\n  \"day\": 29,\n  \"weekday\": 1,\n  \"day_name\": \"Selasa\",\n  \"day_short\": \"Sel\",\n  \"is_weekend\": false,\n  \"week_number\": 53,\n  \"day_of_year\": 363\n}"
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/special-days/upload-csv?mode=upsert",
+          "host": ["{{baseUrl}}"],
+          "path": ["special-days", "upload-csv"],
+          "query": [
+            { "key": "mode", "value": "upsert", "description": "upsert = update existing by id atau (date,name) + insert baru" }
+          ]
+        },
+        "description": "Upload CSV untuk menambah atau memperbarui data hari spesial tanpa menghapus baris lain di database."
+      }
+    },
+    {
+      "name": "Upload CSV (Replace Year - Full Sync)",
+      "request": {
+        "method": "POST",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": ""
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/special-days/upload-csv?mode=replace&year={{year}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["special-days", "upload-csv"],
+          "query": [
+            { "key": "mode", "value": "replace", "description": "Hapus data lama (sesuai year) lalu ganti seluruhnya dari CSV" },
+            { "key": "year", "value": "{{year}}", "description": "Batasi replace hanya untuk tahun ini" }
+          ]
+        },
+        "description": "Gunakan mode=replace jika Anda menghapus baris di CSV hasil download dan ingin database sinkron persis dengan isi CSV."
+      }
+    },
+    {
+      "name": "Create Single Special Day (JSON)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"date\": \"2026-08-17\",\n  \"name\": \"Hari Kemerdekaan RI\",\n  \"category\": \"holiday\",\n  \"description\": \"HUT Kemerdekaan Republik Indonesia\",\n  \"is_national\": true\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/special-days",
+          "host": ["{{baseUrl}}"],
+          "path": ["special-days"]
         }
-      ]
+      }
     },
     {
-      "name": "Get Month Calendar (JSON)",
+      "name": "Update Single Special Day (JSON)",
       "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/calendar/{{year}}/{{month}}?first_weekday={{firstWeekday}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "calendar",
-            "{{year}}",
-            "{{month}}"
-          ],
-          "query": [
-            {
-              "key": "first_weekday",
-              "value": "{{firstWeekday}}",
-              "description": "Hari pertama dalam seminggu (0=Senin, 6=Minggu)"
-            }
-          ]
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Libur Nasional Resmi\"\n}"
         },
-        "description": "Mengambil data kalender bulanan lengkap (`days`, grid 7 kolom `weeks`, header hari, serta navigasi `prev_month` dan `next_month`)."
-      },
-      "response": [
-        {
-          "name": "200 OK (Sample Truncated)",
-          "status": "OK",
-          "code": 200,
-          "_postman_previewlanguage": "json",
-          "header": [
-            {
-              "key": "Content-Type",
-              "value": "application/json"
-            }
-          ],
-          "body": "{\n  \"year\": 2026,\n  \"month\": 12,\n  \"month_name\": \"Desember\",\n  \"month_short\": \"Des\",\n  \"is_leap_year\": false,\n  \"total_days\": 31,\n  \"first_weekday\": 0,\n  \"weekday_headers\": [\"Senin\", \"Selasa\", \"Rabu\", \"Kamis\", \"Jumat\", \"Sabtu\", \"Minggu\"],\n  \"weekday_short_headers\": [\"Sen\", \"Sel\", \"Rab\", \"Kam\", \"Jum\", \"Sab\", \"Min\"],\n  \"prev_month\": { \"year\": 2026, \"month\": 11, \"month_name\": \"November\" },\n  \"next_month\": { \"year\": 2027, \"month\": 1, \"month_name\": \"Januari\" },\n  \"days\": [\n    {\n      \"date\": \"2026-12-01\",\n      \"year\": 2026,\n      \"month\": 12,\n      \"day\": 1,\n      \"weekday\": 1,\n      \"day_name\": \"Selasa\",\n      \"day_short\": \"Sel\",\n      \"is_weekend\": false,\n      \"is_today\": false,\n      \"in_current_month\": true\n    }\n  ],\n  \"weeks\": []\n}"
+        "url": {
+          "raw": "{{baseUrl}}/special-days/{{specialDayId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["special-days", "{{specialDayId}}"]
         }
-      ]
+      }
     },
     {
-      "name": "Get Month Calendar (Sunday First)",
+      "name": "Delete Single Special Day",
       "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ],
+        "method": "DELETE",
         "url": {
-          "raw": "{{baseUrl}}/calendar/{{year}}/{{month}}?first_weekday=6",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "calendar",
-            "{{year}}",
-            "{{month}}"
-          ],
-          "query": [
-            {
-              "key": "first_weekday",
-              "value": "6",
-              "description": "Mulai dari Minggu"
-            }
-          ]
-        },
-        "description": "Mengambil kalender bulanan dengan kolom pertama dimulai dari hari Minggu (`first_weekday=6`)."
-      },
-      "response": []
-    },
-    {
-      "name": "Get Year Calendar (Summary)",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/calendar/{{year}}?include_days=false",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "calendar",
-            "{{year}}"
-          ],
-          "query": [
-            {
-              "key": "include_days",
-              "value": "false",
-              "description": "Set true untuk menyertakan daftar lengkap hari di tiap bulan"
-            }
-          ]
-        },
-        "description": "Ringkasan 12 bulan untuk satu tahun (termasuk status tahun kabisat dan jumlah hari per bulan)."
-      },
-      "response": []
-    },
-    {
-      "name": "Get Year Calendar (With All Days)",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/calendar/{{year}}?include_days=true&first_weekday={{firstWeekday}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "calendar",
-            "{{year}}"
-          ],
-          "query": [
-            {
-              "key": "include_days",
-              "value": "true"
-            },
-            {
-              "key": "first_weekday",
-              "value": "{{firstWeekday}}"
-            }
-          ]
-        },
-        "description": "Mengambil data 12 bulan lengkap beserta array `days` untuk setiap bulan."
-      },
-      "response": []
-    },
-    {
-      "name": "Get Month Calendar (Plain Text)",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "text/plain"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/calendar/{{year}}/{{month}}/text?first_weekday={{firstWeekday}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "calendar",
-            "{{year}}",
-            "{{month}}",
-            "text"
-          ],
-          "query": [
-            {
-              "key": "first_weekday",
-              "value": "{{firstWeekday}}"
-            }
-          ]
-        },
-        "description": "Mengambil tampilan kalender bulanan dalam format teks biasa (`text/plain`)."
-      },
-      "response": []
-    },
-    {
-      "name": "Validation Error Example (Invalid Month)",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/calendar/2026/13",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "calendar",
-            "2026",
-            "13"
-          ]
-        },
-        "description": "Contoh error `400 Bad Request` ketika bulan di luar rentang 1–12."
-      },
-      "response": [
-        {
-          "name": "400 Bad Request",
-          "status": "Bad Request",
-          "code": 400,
-          "_postman_previewlanguage": "json",
-          "header": [
-            {
-              "key": "Content-Type",
-              "value": "application/json"
-            }
-          ],
-          "body": "{\n  \"detail\": \"Bulan harus antara 1 sampai 12\"\n}"
+          "raw": "{{baseUrl}}/special-days/{{specialDayId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["special-days", "{{specialDayId}}"]
         }
-      ]
+      }
     }
   ]
 }

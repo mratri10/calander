@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Personal Calendar Viewer API",
-    "description": "REST API JSON untuk menampilkan kalender di aplikasi mobile.",
-    "version": "1.0.0"
+    "title": "Special Days Calendar API",
+    "description": "REST API berbasis PostgreSQL untuk mengelola hari libur, cuti bersama, dan hari spesial lainnya melalui JSON maupun upload/download CSV.",
+    "version": "2.0.0"
   },
   "paths": {
     "/": {
@@ -22,197 +22,503 @@
         }
       }
     },
-    "/calendar/today": {
+    "/special-days": {
       "get": {
-        "summary": "Get Today Json",
-        "operationId": "get_today_json_calendar_today_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TodayResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/calendar/{year}": {
-      "get": {
-        "summary": "Get Year Calendar Json",
-        "operationId": "get_year_calendar_json_calendar__year__get",
+        "summary": "List Special Days",
+        "operationId": "list_special_days_special_days_get",
         "parameters": [
           {
             "name": "year",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Year"
-            }
-          },
-          {
-            "name": "include_days",
             "in": "query",
             "required": false,
             "schema": {
-              "type": "boolean",
-              "description": "Sertakan daftar lengkap hari untuk setiap bulan",
-              "default": false,
-              "title": "Include Days"
-            },
-            "description": "Sertakan daftar lengkap hari untuk setiap bulan"
-          },
-          {
-            "name": "first_weekday",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 6,
-              "minimum": 0,
-              "description": "Hari pertama dalam seminggu (0=Senin, 6=Minggu)",
-              "default": 0,
-              "title": "First Weekday"
-            },
-            "description": "Hari pertama dalam seminggu (0=Senin, 6=Minggu)"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/YearCalendarResponse"
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2099,
+                  "minimum": 1970
+                },
+                {
+                  "type": "null"
                 }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/calendar/{year}/{month}": {
-      "get": {
-        "summary": "Get Calendar Json",
-        "operationId": "get_calendar_json_calendar__year___month__get",
-        "parameters": [
-          {
-            "name": "year",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
+              ],
               "title": "Year"
             }
           },
           {
             "name": "month",
-            "in": "path",
-            "required": true,
+            "in": "query",
+            "required": false,
             "schema": {
-              "type": "integer",
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 12,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
               "title": "Month"
             }
           },
           {
-            "name": "first_weekday",
+            "name": "category",
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer",
-              "maximum": 6,
-              "minimum": 0,
-              "description": "Hari pertama dalam seminggu (0=Senin, 6=Minggu)",
-              "default": 0,
-              "title": "First Weekday"
-            },
-            "description": "Hari pertama dalam seminggu (0=Senin, 6=Minggu)"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MonthCalendarResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/calendar/{year}/{month}/text": {
-      "get": {
-        "summary": "Get Calendar Text",
-        "operationId": "get_calendar_text_calendar__year___month__text_get",
-        "parameters": [
-          {
-            "name": "year",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Year"
-            }
-          },
-          {
-            "name": "month",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Month"
-            }
-          },
-          {
-            "name": "first_weekday",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 6,
-              "minimum": 0,
-              "description": "Hari pertama dalam seminggu (0=Senin, 6=Minggu)",
-              "default": 0,
-              "title": "First Weekday"
-            },
-            "description": "Hari pertama dalam seminggu (0=Senin, 6=Minggu)"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "text/plain": {
-                "schema": {
+              "anyOf": [
+                {
                   "type": "string"
+                },
+                {
+                  "type": "null"
                 }
+              ],
+              "description": "Filter kategori, mis: holiday, cuti_bersama, religious, company, other",
+              "title": "Category"
+            },
+            "description": "Filter kategori, mis: holiday, cuti_bersama, religious, company, other"
+          },
+          {
+            "name": "is_national",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Is National"
+            }
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start Date"
+            }
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End Date"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecialDayListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create Special Day",
+        "operationId": "create_special_day_special_days_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpecialDayCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecialDayResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/special-days/categories": {
+      "get": {
+        "summary": "List Categories",
+        "operationId": "list_categories_special_days_categories_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/special-days/template-csv": {
+      "get": {
+        "summary": "Download Template Csv",
+        "operationId": "download_template_csv_special_days_template_csv_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/special-days/download-csv": {
+      "get": {
+        "summary": "Download Special Days Csv",
+        "operationId": "download_special_days_csv_special_days_download_csv_get",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2099,
+                  "minimum": 1970
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 12,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "is_national",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Is National"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/special-days/upload-csv": {
+      "post": {
+        "summary": "Upload Special Days Csv",
+        "operationId": "upload_special_days_csv_special_days_upload_csv_post",
+        "parameters": [
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "upsert",
+                "replace"
+              ],
+              "type": "string",
+              "description": "upsert: update berdasarkan id atau (date, name), lalu insert data baru. replace: hapus data existing (semua atau sesuai filter year) lalu isi ulang dari CSV.",
+              "default": "upsert",
+              "title": "Mode"
+            },
+            "description": "upsert: update berdasarkan id atau (date, name), lalu insert data baru. replace: hapus data existing (semua atau sesuai filter year) lalu isi ulang dari CSV."
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2099,
+                  "minimum": 1970
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opsional untuk mode=replace agar hanya mengganti data di tahun tertentu.",
+              "title": "Year"
+            },
+            "description": "Opsional untuk mode=replace agar hanya mengganti data di tahun tertentu."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_special_days_csv_special_days_upload_csv_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsvUploadResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/special-days/{special_day_id}": {
+      "get": {
+        "summary": "Get Special Day",
+        "operationId": "get_special_day_special_days__special_day_id__get",
+        "parameters": [
+          {
+            "name": "special_day_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Special Day Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecialDayResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Update Special Day",
+        "operationId": "update_special_day_special_days__special_day_id__put",
+        "parameters": [
+          {
+            "name": "special_day_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Special Day Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpecialDayUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecialDayResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Special Day",
+        "operationId": "delete_special_day_special_days__special_day_id__delete",
+        "parameters": [
+          {
+            "name": "special_day_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Special Day Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           },
@@ -232,63 +538,112 @@
   },
   "components": {
     "schemas": {
-      "DayInfo": {
+      "Body_upload_special_days_csv_special_days_upload_csv_post": {
         "properties": {
-          "date": {
+          "file": {
             "type": "string",
-            "title": "Date"
-          },
-          "year": {
-            "type": "integer",
-            "title": "Year"
-          },
-          "month": {
-            "type": "integer",
-            "title": "Month"
-          },
-          "day": {
-            "type": "integer",
-            "title": "Day"
-          },
-          "weekday": {
-            "type": "integer",
-            "title": "Weekday"
-          },
-          "day_name": {
-            "type": "string",
-            "title": "Day Name"
-          },
-          "day_short": {
-            "type": "string",
-            "title": "Day Short"
-          },
-          "is_weekend": {
-            "type": "boolean",
-            "title": "Is Weekend"
-          },
-          "is_today": {
-            "type": "boolean",
-            "title": "Is Today"
-          },
-          "in_current_month": {
-            "type": "boolean",
-            "title": "In Current Month"
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "File CSV berisi daftar hari spesial"
           }
         },
         "type": "object",
         "required": [
-          "date",
-          "year",
-          "month",
-          "day",
-          "weekday",
-          "day_name",
-          "day_short",
-          "is_weekend",
-          "is_today",
-          "in_current_month"
+          "file"
         ],
-        "title": "DayInfo"
+        "title": "Body_upload_special_days_csv_special_days_upload_csv_post"
+      },
+      "CategoryCount": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "category",
+          "count"
+        ],
+        "title": "CategoryCount"
+      },
+      "CategoryListResponse": {
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryCount"
+            },
+            "type": "array",
+            "title": "Categories"
+          }
+        },
+        "type": "object",
+        "required": [
+          "categories"
+        ],
+        "title": "CategoryListResponse"
+      },
+      "CsvUploadResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "upsert",
+              "replace"
+            ],
+            "title": "Mode"
+          },
+          "year_scope": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year Scope"
+          },
+          "total_rows": {
+            "type": "integer",
+            "title": "Total Rows"
+          },
+          "inserted": {
+            "type": "integer",
+            "title": "Inserted"
+          },
+          "updated": {
+            "type": "integer",
+            "title": "Updated"
+          },
+          "deleted": {
+            "type": "integer",
+            "title": "Deleted"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SpecialDayResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "year_scope",
+          "total_rows",
+          "inserted",
+          "updated",
+          "deleted",
+          "items"
+        ],
+        "title": "CsvUploadResponse"
       },
       "HTTPValidationError": {
         "properties": {
@@ -303,248 +658,202 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
-      "MonthCalendarResponse": {
+      "SpecialDayCreate": {
         "properties": {
-          "year": {
-            "type": "integer",
-            "title": "Year"
-          },
-          "month": {
-            "type": "integer",
-            "title": "Month"
-          },
-          "month_name": {
+          "date": {
             "type": "string",
-            "title": "Month Name"
-          },
-          "month_short": {
-            "type": "string",
-            "title": "Month Short"
-          },
-          "is_leap_year": {
-            "type": "boolean",
-            "title": "Is Leap Year"
-          },
-          "total_days": {
-            "type": "integer",
-            "title": "Total Days"
-          },
-          "first_weekday": {
-            "type": "integer",
-            "title": "First Weekday"
-          },
-          "weekday_headers": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Weekday Headers"
-          },
-          "weekday_short_headers": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Weekday Short Headers"
-          },
-          "prev_month": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MonthRef"
-              },
-              {
-                "type": "null"
-              }
+            "format": "date",
+            "title": "Date",
+            "examples": [
+              "2026-01-01"
             ]
           },
-          "next_month": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MonthRef"
-              },
-              {
-                "type": "null"
-              }
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "examples": [
+              "Tahun Baru 2026 Masehi"
             ]
           },
-          "days": {
-            "items": {
-              "$ref": "#/components/schemas/DayInfo"
-            },
-            "type": "array",
-            "title": "Days"
-          },
-          "weeks": {
-            "items": {
-              "items": {
-                "$ref": "#/components/schemas/DayInfo"
-              },
-              "type": "array"
-            },
-            "type": "array",
-            "title": "Weeks"
-          }
-        },
-        "type": "object",
-        "required": [
-          "year",
-          "month",
-          "month_name",
-          "month_short",
-          "is_leap_year",
-          "total_days",
-          "first_weekday",
-          "weekday_headers",
-          "weekday_short_headers",
-          "prev_month",
-          "next_month",
-          "days",
-          "weeks"
-        ],
-        "title": "MonthCalendarResponse"
-      },
-      "MonthRef": {
-        "properties": {
-          "year": {
-            "type": "integer",
-            "title": "Year"
-          },
-          "month": {
-            "type": "integer",
-            "title": "Month"
-          },
-          "month_name": {
+          "category": {
             "type": "string",
-            "title": "Month Name"
-          }
-        },
-        "type": "object",
-        "required": [
-          "year",
-          "month",
-          "month_name"
-        ],
-        "title": "MonthRef"
-      },
-      "MonthSummary": {
-        "properties": {
-          "month": {
-            "type": "integer",
-            "title": "Month"
+            "maxLength": 50,
+            "title": "Category",
+            "description": "Contoh: holiday, cuti_bersama, religious, company, other",
+            "default": "holiday"
           },
-          "month_name": {
-            "type": "string",
-            "title": "Month Name"
-          },
-          "month_short": {
-            "type": "string",
-            "title": "Month Short"
-          },
-          "total_days": {
-            "type": "integer",
-            "title": "Total Days"
-          },
-          "first_day_weekday": {
-            "type": "integer",
-            "title": "First Day Weekday"
-          },
-          "first_day_name": {
-            "type": "string",
-            "title": "First Day Name"
-          },
-          "days": {
+          "description": {
             "anyOf": [
               {
-                "items": {
-                  "$ref": "#/components/schemas/DayInfo"
-                },
-                "type": "array"
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Days"
-          }
-        },
-        "type": "object",
-        "required": [
-          "month",
-          "month_name",
-          "month_short",
-          "total_days",
-          "first_day_weekday",
-          "first_day_name"
-        ],
-        "title": "MonthSummary"
-      },
-      "TodayResponse": {
-        "properties": {
-          "date": {
-            "type": "string",
-            "title": "Date"
+            "title": "Description",
+            "examples": [
+              "Hari Libur Nasional"
+            ]
           },
-          "year": {
-            "type": "integer",
-            "title": "Year"
-          },
-          "month": {
-            "type": "integer",
-            "title": "Month"
-          },
-          "month_name": {
-            "type": "string",
-            "title": "Month Name"
-          },
-          "month_short": {
-            "type": "string",
-            "title": "Month Short"
-          },
-          "day": {
-            "type": "integer",
-            "title": "Day"
-          },
-          "weekday": {
-            "type": "integer",
-            "title": "Weekday"
-          },
-          "day_name": {
-            "type": "string",
-            "title": "Day Name"
-          },
-          "day_short": {
-            "type": "string",
-            "title": "Day Short"
-          },
-          "is_weekend": {
+          "is_national": {
             "type": "boolean",
-            "title": "Is Weekend"
-          },
-          "week_number": {
-            "type": "integer",
-            "title": "Week Number"
-          },
-          "day_of_year": {
-            "type": "integer",
-            "title": "Day Of Year"
+            "title": "Is National",
+            "default": true
           }
         },
         "type": "object",
         "required": [
           "date",
-          "year",
-          "month",
-          "month_name",
-          "month_short",
-          "day",
-          "weekday",
-          "day_name",
-          "day_short",
-          "is_weekend",
-          "week_number",
-          "day_of_year"
+          "name"
         ],
-        "title": "TodayResponse"
+        "title": "SpecialDayCreate"
+      },
+      "SpecialDayListResponse": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SpecialDayResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "SpecialDayListResponse"
+      },
+      "SpecialDayResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "is_national": {
+            "type": "boolean",
+            "title": "Is National"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "name",
+          "category",
+          "description",
+          "is_national",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "SpecialDayResponse"
+      },
+      "SpecialDayUpdate": {
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "is_national": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is National"
+          }
+        },
+        "type": "object",
+        "title": "SpecialDayUpdate"
       },
       "ValidationError": {
         "properties": {
@@ -585,41 +894,14 @@
           "type"
         ],
         "title": "ValidationError"
-      },
-      "YearCalendarResponse": {
-        "properties": {
-          "year": {
-            "type": "integer",
-            "title": "Year"
-          },
-          "is_leap_year": {
-            "type": "boolean",
-            "title": "Is Leap Year"
-          },
-          "total_days": {
-            "type": "integer",
-            "title": "Total Days"
-          },
-          "months": {
-            "items": {
-              "$ref": "#/components/schemas/MonthSummary"
-            },
-            "type": "array",
-            "title": "Months"
-          }
-        },
-        "type": "object",
-        "required": [
-          "year",
-          "is_leap_year",
-          "total_days",
-          "months"
-        ],
-        "title": "YearCalendarResponse"
       }
     }
   },
   "servers": [
+    {
+      "url": "http://43.173.32.110:8000",
+      "description": "Production Server"
+    },
     {
       "url": "http://127.0.0.1:8000",
       "description": "Local / iOS Simulator"

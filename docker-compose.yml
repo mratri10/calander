@@ -1,14 +1,42 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: personal-calendar-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-calendar_db}
+      POSTGRES_USER: ${POSTGRES_USER:-calendar_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-calendar_pass}
+      TZ: Asia/Jakarta
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-calendar_user} -d ${POSTGRES_DB:-calendar_db}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
   calendar-api:
     image: ${IMAGE_NAME:-personal-calendar-api:latest}
     build:
       context: .
       dockerfile: Dockerfile
     container_name: personal-calendar-api
+    depends_on:
+      postgres:
+        condition: service_healthy
     ports:
       - "${PORT:-8000}:8000"
     environment:
-      - TZ=Asia/Jakarta
+      TZ: Asia/Jakarta
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-calendar_user}:${POSTGRES_PASSWORD:-calendar_pass}@postgres:5432/${POSTGRES_DB:-calendar_db}
     restart: unless-stopped
     healthcheck:
       test:
@@ -22,3 +50,6 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+
+volumes:
+  postgres_data:

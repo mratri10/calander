@@ -13,8 +13,23 @@ env:
 
 jobs:
   test:
-    name: Test & Validate API
+    name: Test & Validate API (PostgreSQL)
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: calendar_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     steps:
       - name: Checkout repository
@@ -35,12 +50,16 @@ jobs:
       - name: Syntax check
         run: python -m py_compile main.py test_main.py
 
-      - name: Run API tests
+      - name: Run API tests against PostgreSQL
+        env:
+          DATABASE_URL: postgresql+psycopg://postgres:postgres@127.0.0.1:5432/calendar_test
         run: python -m unittest discover -v
 
       - name: Verify OpenAPI schema
+        env:
+          DATABASE_URL: postgresql+psycopg://postgres:postgres@127.0.0.1:5432/calendar_test
         run: |
-          python -c "from main import app; schema = app.openapi(); assert len(schema['paths']) >= 5; print('OpenAPI OK:', len(schema['paths']), 'paths')"
+          python -c "from main import app; schema = app.openapi(); assert '/special-days/upload-csv' in schema['paths']; assert '/special-days/download-csv' in schema['paths']; print('OpenAPI OK:', len(schema['paths']), 'paths')"
 
   build-and-push:
     name: Build & Push Docker Image (GHCR)
@@ -151,6 +170,13 @@ jobs:
             IMAGE_NAME='$IMAGE_NAME' docker compose pull
             IMAGE_NAME='$IMAGE_NAME' docker compose up -d --no-build --remove-orphans
             docker image prune -f
-            sleep 3
-            curl -fsS http://127.0.0.1:8000/calendar/today
+            for i in 1 2 3 4 5 6; do
+              if curl -fsS http://127.0.0.1:8000/; then
+                exit 0
+              fi
+              sleep 2
+            done
+            echo 'API health check failed after deploy'
+            docker compose logs --tail=50
+            exit 1
           "
